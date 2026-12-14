@@ -1,0 +1,389 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum IngredientType {
+  BUN
+  PATTY
+  CHEESE
+  VEGGIE
+  SAUCE
+}
+
+enum ProductSizeName {
+  SINGLE
+  DOUBLE
+  TRIPLE
+}
+
+enum SideItemType {
+  FRIES
+  DRINK
+  COMBO
+}
+
+enum SideItemSize {
+  ONE_SIZE
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  ONLINE
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+  EXPIRED
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+enum OfferType {
+  FREE_ITEM
+  BUNDLE_PRICE
+}
+
+enum StockChangeReason {
+  ORDER
+  ORDER_CANCELLED
+  RESTOCK
+  WASTE
+  ADJUSTMENT
+}
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+model Ingredient {
+  id            String         @id @default(uuid())
+  name          String         @unique
+  type          IngredientType
+  imageUrl      String
+  topImageUrl   String?
+  price         Decimal        @db.Decimal(10, 2)
+  cost          Decimal        @db.Decimal(10, 2)
+  stock         Int            @default(0)
+  lowStockAlert Int            @default(10)
+  maxPerBurger  Int            @default(3)
+  isRequired    Boolean        @default(false)
+  isActive      Boolean        @default(true)
+
+  recipeItems          RecipeItem[]
+  orderItemIngredients OrderItemIngredient[]
+  stockLogs            StockLog[]
+}
+
+model Product {
+  id          String  @id @default(uuid())
+  title       String  @unique
+  description String  @db.Text
+  imageUrl    String
+  isActive    Boolean @default(true)
+
+  sizes ProductSize[]
+}
+
+model ProductSize {
+  id    String          @id @default(uuid())
+  size  ProductSizeName
+  price Decimal         @db.Decimal(10, 2)
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+
+  recipeItems RecipeItem[]
+  orderItems  OrderItem[]
+  offers      Offer[]
+
+  @@unique([productId, size])
+}
+
+model RecipeItem {
+  id       String @id @default(uuid())
+  quantity Int
+
+  productSize   ProductSize @relation(fields: [productSizeId], references: [id], onDelete: Cascade)
+  productSizeId String
+  ingredient    Ingredient  @relation(fields: [ingredientId], references: [id])
+  ingredientId  String
+
+  @@unique([productSizeId, ingredientId])
+}
+
+model SideItem {
+  id             String          @id @default(uuid())
+  name           String
+  type           SideItemType
+  size           SideItemSize    @default(ONE_SIZE)
+  price          Decimal         @db.Decimal(10, 2)
+  isActive       Boolean         @default(true)
+  orderSideItems OrderSideItem[]
+
+  @@unique([name, size])
+}
+
+model DeliveryZone {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  fee      Decimal @db.Decimal(10, 2)
+  isActive Boolean @default(true)
+  orders   Order[]
+}
+
+model Order {
+  id   String @id @default(uuid())
+  code String @unique
+
+  customerName String
+  phone        String
+  address      String  @db.Text
+  notes        String? @db.Text
+
+  zone   DeliveryZone @relation(fields: [zoneId], references: [id])
+  zoneId String
+
+  subtotal       Decimal @db.Decimal(10, 2)
+  discount       Decimal @default(0) @db.Decimal(10, 2)
+  couponDiscount Decimal @default(0) @db.Decimal(10, 2)
+  total          Decimal @db.Decimal(10, 2)
+
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod @default(CASH)
+
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  orderItems      OrderItem[]
+  orderSideItems  OrderSideItem[]
+  orderStatusLogs OrderStatusLog[]
+  orderOffers     OrderOffer[]
+  stockLogs       StockLog[]
+  review          Review?
+  coupon          Coupon?          @relation(fields: [couponId], references: [id])
+  couponId        String?
+
+  @@index([phone])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(uuid())
+  quantity  Int     @default(1)
+  unitPrice Decimal @db.Decimal(10, 2)
+  unitCost  Decimal @db.Decimal(10, 2)
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  productSize          ProductSize?          @relation(fields: [productSizeId], references: [id])
+  productSizeId        String?
+  orderItemIngredients OrderItemIngredient[]
+}
+
+model OrderItemIngredient {
+  id        String  @id @default(uuid())
+  quantity  Int     @default(1)
+  unitPrice Decimal @db.Decimal(10, 2)
+  unitCost  Decimal @db.Decimal(10, 2)
+
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  orderItemId String
+
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId String
+
+  @@unique([orderItemId, ingredientId])
+}
+
+model OrderSideItem {
+  id        String  @id @default(uuid())
+  quantity  Int     @default(1)
+  unitPrice Decimal @db.Decimal(10, 2)
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  sideItem   SideItem @relation(fields: [sideItemId], references: [id])
+  sideItemId String
+
+  @@unique([orderId, sideItemId])
+}
+
+model OrderStatusLog {
+  id        String      @id @default(uuid())
+  status    OrderStatus
+  note      String?     @db.Text
+  createdAt DateTime    @default(now())
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  changedBy   Admin?  @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  changedById String?
+
+  @@index([orderId])
+}
+
+model Branch {
+  id                 String  @id @default(uuid())
+  name               String  @unique
+  address            String
+  phone              String  @unique
+  openTime           String
+  closeTime          String
+  capacity           Int
+  seatsPerTable      Int     @default(4)
+  reservationMinutes Int     @default(60)
+  holdMinutes        Int     @default(15)
+  isActive           Boolean @default(true)
+
+  reservations Reservation[]
+}
+
+model Reservation {
+  id   String @id @default(uuid())
+  code String @unique
+
+  customerName String
+  phone        String
+  guests       Int
+  tablesNeeded Int
+  startsAt     DateTime
+  endsAt       DateTime
+  expiresAt    DateTime?
+  notes        String?   @db.Text
+
+  depositAmount Decimal @db.Decimal(10, 2)
+  depositPaid   Boolean @default(false)
+
+  status    ReservationStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  branch   Branch  @relation(fields: [branchId], references: [id])
+  branchId String
+  review   Review?
+
+  @@index([branchId, startsAt])
+  @@index([phone])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String?  @db.Text
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String? @unique
+
+  reservation   Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  reservationId String?      @unique
+}
+
+model Coupon {
+  id          String     @id @default(uuid())
+  code        String     @unique
+  type        CouponType
+  value       Decimal    @db.Decimal(10, 2)
+  minSubtotal Decimal?   @db.Decimal(10, 2)
+  maxUses     Int?
+  usedCount   Int        @default(0)
+  startsAt    DateTime?
+  expiresAt   DateTime?
+  isActive    Boolean    @default(true)
+
+  orders Order[]
+}
+
+model Offer {
+  id           String    @id @default(uuid())
+  title        String
+  description  String?   @db.Text
+  imageUrl     String?
+  type         OfferType
+  buyQuantity  Int
+  freeQuantity Int?
+  bundlePrice  Decimal?  @db.Decimal(10, 2)
+  startsAt     DateTime?
+  expiresAt    DateTime?
+  isActive     Boolean   @default(true)
+
+  productSize   ProductSize @relation(fields: [productSizeId], references: [id], onDelete: Cascade)
+  productSizeId String
+
+  orderOffers OrderOffer[]
+}
+
+model OrderOffer {
+  id             String  @id @default(uuid())
+  discountAmount Decimal @db.Decimal(10, 2)
+  timesApplied   Int     @default(1)
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  offer   Offer  @relation(fields: [offerId], references: [id])
+  offerId String
+
+  @@unique([orderId, offerId])
+}
+
+model StockLog {
+  id        String            @id @default(uuid())
+  change    Int
+  reason    StockChangeReason
+  note      String?           @db.Text
+  createdAt DateTime          @default(now())
+
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id])
+  ingredientId String
+
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderId String?
+
+  admin   Admin?  @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  adminId String?
+
+  @@index([ingredientId, createdAt])
+}
+
+model Admin {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(STAFF)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  stockLogs       StockLog[]
+  orderStatusLogs OrderStatusLog[]
+}
