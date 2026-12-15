@@ -10,6 +10,8 @@ enum IngredientType {
   BUN
   PATTY
   CHEESE
+  BACON
+  TOPPING
   VEGGIE
   SAUCE
 }
