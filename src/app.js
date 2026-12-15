@@ -2,7 +2,10 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 
-import routes from "./routes/index.js"
+import routes from "./routes/client/index.js";
+import adminRoutes from "./routes/admin/index.js";
+
+import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -15,6 +18,10 @@ app.use(
 );
 app.use(express.json({ limit: "10mb" }));
 
-app.use("/api/v1", routes)
+app.use("/api/v1/", routes);
+app.use("/api/v1/admin/", adminRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
