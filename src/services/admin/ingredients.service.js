@@ -29,13 +29,12 @@ export const createIngredientService = async ({ name, type, imageUrl, topImageUr
     return ingredient;
 };
 
-export const updateIngredientService = async (id, { name, type, imageUrl, topImageUrl, price, cost, stock, lowStockAlert, maxPerBurger, isRequired }) => {
+export const updateIngredientService = async (id, { name, type, imageUrl, topImageUrl, price, cost, lowStockAlert, maxPerBurger, isRequired, isActive }) => {
     await getIngredientByIdService(id);
 
     const ingredient = await prisma.ingredient.update({
         where: { id },
-        data: { name, type, imageUrl, topImageUrl, price, cost, stock, lowStockAlert, maxPerBurger, isRequired }
+        data: { name, type, imageUrl, topImageUrl, price, cost, lowStockAlert, maxPerBurger, isRequired, isActive }
     })
     return ingredient;
 };
-

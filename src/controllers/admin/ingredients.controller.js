@@ -12,12 +12,12 @@ export const getIngredientById = async (req, res) => {
 };
 
 export const createIngredient = async (req, res) => {
-    const ingredient = await createIngredientService(req.body);
+    const ingredient = await createIngredientService(req.body ?? {});
     res.status(201).json({ success: true, ingredient });
 };
 
 export const updateIngredient = async (req, res) => {
     const ingredientId = req.params.id;
-    const ingredient = await updateIngredientService(ingredientId, req.body);
+    const ingredient = await updateIngredientService(ingredientId, req.body ?? {});
     res.status(200).json({ success: true, ingredient });
 };
