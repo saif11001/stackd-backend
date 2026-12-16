@@ -2,11 +2,17 @@ import express from "express";
 
 import ingredientsRoutes from './ingredients.routes.js';
 import productsRoutes from './products.routes.js';
+import deliveryZonesRoutes from './deliveryZones.routes.js';
+import sideItemsRoutes from './sideItems.routes.js';
 
 const router = express.Router();
 
 router.use('/ingredients', ingredientsRoutes);
 
 router.use('/products', productsRoutes);
+
+router.use('/delivery-zones', deliveryZonesRoutes);
+
+router.use('/side-items', sideItemsRoutes);
 
 export default router;
