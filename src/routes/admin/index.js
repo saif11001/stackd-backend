@@ -1,11 +1,18 @@
 import express from "express";
 
+import { protect } from "../../middlewares/auth.middleware.js";
+
 import ingredientsRoutes from "./ingredients.routes.js";
 import productsRoutes from "./products.routes.js";
 import deliveryZonesRoutes from "./deliveryZones.routes.js";
 import sideItemsRoutes from "./sideItems.routes.js";
+import authRoutes from "./auth.routes.js";
 
 const router = express.Router();
+
+router.use('/auth', authRoutes);
+
+router.use(protect)
 
 router.use('/ingredients', ingredientsRoutes);
 

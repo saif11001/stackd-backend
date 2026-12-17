@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import cookieParser from "cookie-parser";
 
 import routes from "./routes/client/index.js";
 import adminRoutes from "./routes/admin/index.js";
@@ -17,6 +18,7 @@ app.use(
     })
 );
 app.use(express.json({ limit: "10mb" }));
+app.use(cookieParser());
 
 app.use("/api/v1/", routes);
 app.use("/api/v1/admin/", adminRoutes);
