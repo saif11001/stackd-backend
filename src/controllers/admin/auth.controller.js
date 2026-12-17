@@ -7,7 +7,7 @@ const cookieOptions = {
 };
 
 export const login = async (req, res) => {
-    const { token, admin } = await loginService(req.body);
+    const { token, admin } = await loginService(req.body ?? {});
     res.cookie("token", token, { ...cookieOptions, maxAge: 24 * 60 * 60 * 1000 });
     res.status(200).json({ success: true, admin });
 }
