@@ -7,6 +7,7 @@ import productsRoutes from "./products.routes.js";
 import deliveryZonesRoutes from "./deliveryZones.routes.js";
 import sideItemsRoutes from "./sideItems.routes.js";
 import authRoutes from "./auth.routes.js";
+import couponsRoutes from "./coupons.routes.js";
 
 const router = express.Router();
 
@@ -21,5 +22,7 @@ router.use('/products', productsRoutes);
 router.use('/delivery-zones', deliveryZonesRoutes);
 
 router.use('/side-items', sideItemsRoutes);
+
+router.use('/coupons', couponsRoutes)
 
 export default router;
