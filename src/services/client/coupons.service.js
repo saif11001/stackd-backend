@@ -6,7 +6,7 @@ export const validateCouponService = async ({ code, subtotal, phone }) => {
         where: { code }
     });
 
-    if (!coupon) {
+    if (!coupon || !coupon.isActive) {
         throw new AppError("Invalid coupon", 404);
     }
 
@@ -31,7 +31,7 @@ export const validateCouponService = async ({ code, subtotal, phone }) => {
     const usedBefore = await prisma.order.findFirst({
         where: { phone, couponId: coupon.id, status: { not: "CANCELLED" } },
         select: { id: true },
-    });
+    })
 
     if (usedBefore) {
         throw new AppError("You have already used this coupon", 400);
