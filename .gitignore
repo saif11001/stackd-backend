@@ -8,4 +8,7 @@ node_modules/
 .env
 .agents/
 .claude/
+.windsurf/backup_*.sql
+
 .windsurf/
+backup_*.sql
