@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import prisma from "../../config/prisma.js";
 import { AppError } from "../../middlewares/error.middleware.js";
 
@@ -33,12 +34,15 @@ export const getOfferByIdService = async (id) => {
     if (!offer) {
         throw new AppError("Offer not found", 404);
     }
+
+    return offer;
 };
 
 export const createOfferService = async ({ title, description, imageUrl, type, startsAt, expiresAt, startTime, endTime, daysOfWeek, maxUses, maxUsesPerDay, oncePerPhone, allowCoupon, items, gifts }) => {
     const offer = await prisma.offer.create({
         data: {
-            title, description, imageUrl, type, startsAt, expiresAt, startTime, endTime, daysOfWeek, maxUses, maxUsesPerDay, oncePerPhone, allowCoupon,
+            title, description, imageUrl, type, startsAt, expiresAt, startTime, endTime, maxUses, maxUsesPerDay, oncePerPhone, allowCoupon,
+            daysOfWeek: daysOfWeek ?? Prisma.DbNull,
             items: {
                 create: items.map(({ productSizeId, sideItemId, quantity, discountType, discountValue }) => ({
                     productSizeId, sideItemId, quantity, discountType, discountValue,
@@ -62,7 +66,7 @@ export const updateOfferService = async (id, { title, description, imageUrl, typ
         where: { id },
         data: {
             title, description, imageUrl, type, isActive, startsAt, expiresAt, startTime, endTime, maxUses, maxUsesPerDay, oncePerPhone, allowCoupon,
-            daysOfWeek: daysOfWeek === null ? Prisma.JsonNull : daysOfWeek,
+            daysOfWeek: daysOfWeek === null ? Prisma.DbNull : daysOfWeek,
             items: items && {
                 deleteMany: {},
                 create: items.map(({ productSizeId, sideItemId, quantity, discountType, discountValue }) => ({
