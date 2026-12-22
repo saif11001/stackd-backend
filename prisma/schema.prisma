@@ -108,7 +108,8 @@ model Product {
   imageUrl    String
   isActive    Boolean @default(true)
 
-  sizes ProductSize[]
+  sizes       ProductSize[]
+  reviewItems ReviewItem[]
 }
 
 model ProductSize {
@@ -332,6 +333,22 @@ model Review {
 
   reservation   Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
   reservationId String?      @unique
+
+  items ReviewItem[]
+}
+
+model ReviewItem {
+  id     String @id @default(uuid())
+  rating Int
+
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reviewId String
+
+  product   Product @relation(fields: [productId], references: [id])
+  productId String
+
+  @@unique([reviewId, productId])
+  @@index([productId])
 }
 
 model Coupon {
