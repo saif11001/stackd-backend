@@ -510,3 +510,22 @@ export const createOrderService = async ({ customerName, phone, address, notes, 
 
     return order;
 };
+
+export const trackOrderService = async ({ code, phone }) => {
+    const order = await prisma.order.findFirst({
+        where: { code, phone },
+        include: {
+            ...orderInclude,
+            orderStatusLogs: {
+                select: { status: true, createdAt: true },
+                orderBy: { createdAt: "asc" },
+            },
+        },
+    });
+
+    if (!order) {
+        throw new AppError("Order not found", 404);
+    }
+
+    return order;
+};
