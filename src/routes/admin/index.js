@@ -10,6 +10,7 @@ import authRoutes from "./auth.routes.js";
 import couponsRoutes from "./coupons.routes.js";
 import offersRoutes from "./offers.routes.js";
 import ordersRoutes from "./orders.routes.js";
+import ordersRoutes from "./stock.routes.js";
 
 const router = express.Router();
 
@@ -30,5 +31,7 @@ router.use('/coupons', couponsRoutes);
 router.use('/offers', offersRoutes);
 
 router.use('/orders', ordersRoutes);
+
+router.use('/stock', stockRoutes);
 
 export default router;
