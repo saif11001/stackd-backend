@@ -288,6 +288,7 @@ model Branch {
   seatsPerTable      Int     @default(4)
   reservationMinutes Int     @default(60)
   holdMinutes        Int     @default(15)
+  depositPerGuest    Decimal @default(0) @db.Decimal(10, 2)
   isActive           Boolean @default(true)
 
   reservations Reservation[]
