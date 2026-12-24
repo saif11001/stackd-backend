@@ -1,23 +1,38 @@
-import { getBranchesService, getBranchByIdService, createBranchService, updateBranchService } from "../../services/admin/branches.service.js";
+import prisma from "../../config/prisma.js";
+import { AppError } from "../../middlewares/error.middleware.js";
 
-export const getBranches = async (req, res) => {
-    const branches = await getBranchesService();
-    res.status(200).json({ success: true, branches });
+export const getBranchesService = async () => {
+    const branches = await prisma.branch.findMany({
+        orderBy: { name: "asc" },
+    });
+    return branches;
 };
 
-export const getBranchById = async (req, res) => {
-    const branchId = req.params.id;
-    const branch = await getBranchByIdService(branchId);
-    res.status(200).json({ success: true, branch });
+export const getBranchByIdService = async (id) => {
+    const branch = await prisma.branch.findUnique({
+        where: { id },
+    });
+
+    if (!branch) {
+        throw new AppError("Branch not found", 404);
+    }
+
+    return branch;
 };
 
-export const createBranch = async (req, res) => {
-    const branch = await createBranchService(req.body ?? {});
-    res.status(201).json({ success: true, branch });
+export const createBranchService = async ({ name, address, phone, openTime, closeTime, capacity, seatsPerTable, reservationMinutes, holdMinutes, depositPerGuest }) => {
+    const branch = await prisma.branch.create({
+        data: { name, address, phone, openTime, closeTime, capacity, seatsPerTable, reservationMinutes, holdMinutes, depositPerGuest },
+    });
+    return branch;
 };
 
-export const updateBranch = async (req, res) => {
-    const branchId = req.params.id;
-    const branch = await updateBranchService(branchId, req.body ?? {});
-    res.status(200).json({ success: true, branch });
+export const updateBranchService = async (id, { name, address, phone, openTime, closeTime, capacity, seatsPerTable, reservationMinutes, holdMinutes, depositPerGuest, isActive }) => {
+    await getBranchByIdService(id);
+
+    const branch = await prisma.branch.update({
+        where: { id },
+        data: { name, address, phone, openTime, closeTime, capacity, seatsPerTable, reservationMinutes, holdMinutes, depositPerGuest, isActive },
+    });
+    return branch;
 };

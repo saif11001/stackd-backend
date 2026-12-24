@@ -10,7 +10,7 @@ import authRoutes from "./auth.routes.js";
 import couponsRoutes from "./coupons.routes.js";
 import offersRoutes from "./offers.routes.js";
 import ordersRoutes from "./orders.routes.js";
-import ordersRoutes from "./stock.routes.js";
+import stockRoutes from "./stock.routes.js";
 import reviewsRoutes from "./reviews.routes.js";
 import branchesRoutes from "./branches.routes.js";
 
