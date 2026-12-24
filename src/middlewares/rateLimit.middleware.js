@@ -1,4 +1,4 @@
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { AppError } from "./error.middleware.js";
 
 const create = ({ minutes, limit, message, skipSuccessfulRequests = false }) =>

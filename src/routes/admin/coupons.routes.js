@@ -1,14 +1,16 @@
 import express from "express";
-import { createCoupon, getCouponById, getCoupons, updateCoupon } from "../../controllers/admin/coupons.controller.js";
+import { getCoupons, getCouponById, createCoupon, updateCoupon } from "../../controllers/admin/coupons.controller.js";
+import { idValidator } from "../../validation/common.js";
+import { createCouponValidator, updateCouponValidator } from "../../validation/coupons.validator.js";
 
 const router = express.Router();
 
 router.get('/', getCoupons);
 
-router.get('/:id', getCouponById);
+router.get('/:id', idValidator, getCouponById);
 
-router.post("/", createCoupon);
+router.post('/', createCouponValidator, createCoupon);
 
-router.patch("/:id", updateCoupon);
+router.patch('/:id', updateCouponValidator, updateCoupon);
 
 export default router;
