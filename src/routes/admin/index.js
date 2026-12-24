@@ -13,7 +13,8 @@ import ordersRoutes from "./orders.routes.js";
 import stockRoutes from "./stock.routes.js";
 import reviewsRoutes from "./reviews.routes.js";
 import branchesRoutes from "./branches.routes.js";
-
+import reservationsRoutes from "./reservations.routes.js";
+import analyticsRoutes from "./analytics.routes.js";
 const router = express.Router();
 
 router.use('/auth', authRoutes);
@@ -39,5 +40,7 @@ router.use('/stock', stockRoutes);
 router.use('/reviews', reviewsRoutes);
 
 router.use('/branches', branchesRoutes);
+
+router.use('/reservations', reservationsRoutes);
 
 export default router;
